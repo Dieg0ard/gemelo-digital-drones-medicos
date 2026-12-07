@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planificador de Rutas Médicas - Gemelo Digital Drones Cúcuta</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --primary: #1976d2;
+      --primary-dark: #0d47a1;
+      --secondary: #26a69a;
+      --danger: #d32f2f;
+      --warning: #f57c00;
+      --success: #388e3c;
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --text: #2c3e50;
+      --border: #e0e0e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar controls */
+    .sidebar {
+      width: 440px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+      z-index: 500;
+    }
+
+    .section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #fafafa;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover { background: #2e7d32; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #bbb;
+      color: #444;
+    }
+    .btn-outline:hover {
+      background: #f0f0f0;
+      border-color: #888;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Waypoints Table */
+    .wp-table-container {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    table.wp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.wp-table th, table.wp-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    table.wp-table th {
+      background: #f7f9fa;
+      font-weight: 600;
+      color: #666;
+      position: sticky;
+      top: 0;
+    }
+
+    table.wp-table tr:hover { background: #f0f7ff; }
+
+    .wp-alt-input {
+      width: 50px;
+      padding: 2px 4px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      text-align: right;
+    }
+
+    .btn-remove-wp {
+      color: var(--danger);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* Map container */
+    #map {
+      flex: 1;
+      height: 100%;
+      z-index: 10;
+    }
+
+    /* Results overlay */
+    .results-card {
+      background: white;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--primary);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-item {
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #eef2f6;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+    .badge-ok { background: #e8f5e9; color: #2e7d32; }
+    .badge-alert { background: #ffebee; color: #c62828; }
+
+    .instructions-box {
+      background: #e3f2fd;
+      border: 1px solid #bbdefb;
+      color: #0d47a1;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    /* Toast Notification Banner */
+    #toastNotification {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      z-index: 2000;
+      min-width: 320px;
+      max-width: 450px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast-danger {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 2px solid #ef5350;
+    }
+
+    .toast-success {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 2px solid #66bb6a;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>🚁 Gemelo Digital Cinemático: Drones de Transporte Médico</h1>
+      <p>Cúcuta, Colombia | Definición interactiva con auto-evasión de zonas restringidas</p>
+    </div>
+    <div>
+      <span style="background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 15px; font-size: 0.82rem;">
+        🛡️ Geocaging & Safe Routing Activo
+      </span>
+    </div>
+  </header>
+
+  <div class="main-container">
+
+    <!-- Notificación Flotante -->
+    <div id="toastNotification">
+      <span id="toastIcon" style="font-size:1.3rem;">⚠️</span>
+      <div id="toastMessage" style="flex:1; font-weight:500;"></div>
+      <button onclick="cerrarToast()" style="background:none; border:none; cursor:pointer; font-weight:bold; font-size:1.1rem; color:inherit;">✕</button>
+    </div>
+
+    <!-- Panel Lateral de Controles -->
+    <div class="sidebar">
+
+      <!-- Sección 1: Configuración de la Aeronave -->
+      <div class="section">
+        <div class="section-title">⚙️ 1. Parámetros del Dron y Misión</div>
+
+        <div class="form-group">
+          <label for="selDron">Modelo de Dron DJI:</label>
+          <select id="selDron" class="form-control" onchange="actualizarInfoDron()">
+            <option value="dji_3000">DJI 3000 (Matrice 300 RTK) - Carga Pesada (MTOW 9.0 kg)</option>
+            <option value="phantom_4_rtk">DJI Phantom 4 RTK - Cuadricóptero Ligero (MTOW 1.39 kg)</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="inputCarga">Carga Médica (kg):</label>
+            <input type="number" id="inputCarga" class="form-control" value="1.5" min="0" max="3.0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label for="inputAltitudDef">Altitud Vuelo (m):</label>
+            <input type="number" id="inputAltitudDef" class="form-control" value="60" min="25" max="120" step="5">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="inputViento">Viento (m/s):</label>
+            <input type="number" id="inputViento" class="form-control" value="2.0" min="0" max="15" step="0.5">
+          </div>
+          <div class="form-group">
+            <label for="inputDirViento">Rumbo Viento (°):</label>
+            <input type="number" id="inputDirViento" class="form-control" value="45" min="0" max="360" step="15">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputBateria">Batería Inicial al Despegue (%):</label>
+          <input type="number" id="inputBateria" class="form-control" value="100" min="5" max="100" step="5">
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="chkFallaGPS" onchange="toggleFallaGPS()">
+            <span>Simular contingencia por pérdida de señal GPS</span>
+          </label>
+          <div id="boxFallaGPS" style="display:none; margin-top:6px;">
+            <label style="font-size:0.75rem;">Segundo de corte GPS (t):</label>
+            <input type="number" id="inputTiempoGPS" class="form-control" value="100" min="10" max="600" step="10">
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección 2: Definición Interactiva de Rutas -->
+      <div class="section">
+        <div class="section-title">📍 2. Trazo de Waypoints en el Mapa</div>
+
+        <div class="instructions-box">
+          👆 <b>Haz clic en el mapa</b> para agregar waypoints.<br>
+          🚫 <b>Zonas restringidas bloqueadas:</b> El sistema no permite situar puntos en el aeropuerto.<br>
+          🛡️ <b>Auto-Evasión:</b> Si un segmento cruza el aeropuerto, se crean waypoints automáticamente para rodearlo.
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <button class="btn btn-outline" onclick="cargarRutaPredefinida('directa')">🏥 Ruta HUEM - Lab</button>
+          <button class="btn btn-outline" onclick="cargarRutaPredefinida('evasion')">🛡️ Ruta Evasión NFZ</button>
+        </div>
+
+        <button class="btn btn-outline btn-block" style="color:var(--danger); border-color:#e57373;" onclick="limpiarWaypoints()">
+          🗑️ Limpiar Todos los Waypoints
+        </button>
+
+        <div class="wp-table-container">
+          <table class="wp-table" id="tablaWaypoints">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre / ID</th>
+                <th>Alt (m)</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyWaypoints">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sección 3: Ejecución de Simulación y Resultados -->
+      <div class="section" style="border-bottom:none; flex:1;">
+        <button class="btn btn-primary btn-block" style="font-size:1.05rem; padding:12px;" onclick="ejecutarSimulacion()">
+          🚀 Simular Cinemática y Consumo
+        </button>
+
+        <button class="btn btn-success btn-block" style="margin-top:8px;" onclick="guardarMisionOficial()">
+          💾 Guardar como Misión Activa
+        </button>
+
+        <!-- Tarjeta de Resultados Dinámicos -->
+        <div id="panelResultados" class="results-card" style="display:none;">
+          <h4 style="font-size:0.95rem; color:var(--primary-dark); margin-bottom:4px;">📊 Resultados de Simulación</h4>
+          <div id="resultadoDron" style="font-size:0.8rem; font-weight:bold; color:#555;"></div>
+
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="metric-label">Tiempo Vuelo</div>
+              <div class="metric-value" id="valTiempo">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Distancia</div>
+              <div class="metric-value" id="valDistancia">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Energía Usada</div>
+              <div class="metric-value" id="valEnergia">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Batería Final</div>
+              <div class="metric-value" id="valSoc">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Margen RTL</div>
+              <div class="metric-value" id="valMargenRtl">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Error Llegada</div>
+              <div class="metric-value" id="valErrorLlegada">-</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; font-size:0.8rem;">
+            <b>Supervisión de Seguridad:</b><br>
+            <span id="badgeGeofence" class="badge badge-ok">Geofence: Correcto</span>
+            <span id="badgeNfz" class="badge badge-ok">NFZ Aeropuerto: Seguro</span>
+            <span id="badgeBateria" class="badge badge-ok">Batería: Segura</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Mapa Leaflet Interactivo -->
+    <div id="map"></div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Variables globales
+    const CARTODB_KEY = "cb1_550j_1_9839cdd2f346a63417f7fc77";
+    let map;
+    let waypoints = [];
+    let markers = [];
+    let polylinePlan = null;
+    let polylineSimulada = null;
+    let geofenceLayer = null;
+    let nfzPolygons = [];
+    let configData = null;
+
+    // Inicializar aplicación al cargar DOM
+    window.addEventListener('DOMContentLoaded', async () => {
+      initMap();
+      await cargarConfiguracionInicial();
+      cargarRutaPredefinida('directa');
+    });
+
+    function initMap() {
+      // Centro de Cúcuta
+      map = L.map('map', {
+        center: [7.8980, -72.4980],
+        zoom: 14,
+        zoomControl: true
+      });
+
+      // 1. CartoDB Positron (con API Key)
+      const layerPositron = L.tileLayer(
+        `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTODB_KEY}`,
+        { maxZoom: 19, attribution: '© CARTO © OpenStreetMap', subdomains: 'abcd' }
+      ).addTo(map);
+
+      // 2. Satélite Esri
+      const layerSat = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, attribution: '© Esri World Imagery' }
+      );
+
+      // 3. CartoDB Voyager
+      const layerVoyager = L.tileLayer(
+        `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTODB_KEY}`,
+        { maxZoom: 19, attribution: '© CARTO Voyager', subdomains: 'abcd' }
+      );
+
+      // 4. Esri Street Map
+      const layerEsriStreets = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, attribution: '© Esri Streets' }
+      );
+
+      L.control.layers({
+        "CartoDB Positron (Claro)": layerPositron,
+        "Satélite (Esri)": layerSat,
+        "CartoDB Voyager (Color)": layerVoyager,
+        "Mapa de Calles (Esri)": layerEsriStreets
+      }).addTo(map);
+
+      // Evento de clic en mapa para agregar waypoint con validación y auto-evasión
+      map.on('click', async function(e) {
+        const altitudDef = parseFloat(document.getElementById('inputAltitudDef').value) || 60;
+        await intentarAgregarWaypoint(e.latlng.lat, e.latlng.lng, altitudDef);
+      });
+    }
+
+    async function cargarConfiguracionInicial() {
+      try {
+        const resp = await fetch('/api/config');
+        configData = await resp.json();
+
+        // Dibujar Geofence permitido
+        if (configData.mision && configData.mision.geofence_permitido) {
+          geofenceLayer = L.polygon(configData.mision.geofence_permitido.coordenadas, {
+            color: '#27ae60',
+            weight: 2,
+            fillColor: '#2ecc71',
+            fillOpacity: 0.12
+          }).addTo(map).bindTooltip("<b>Geofence Permitido</b> (Zona Urbana Cúcuta)");
+        }
+
+        // Dibujar Zonas Restringidas (Aeropuerto)
+        if (configData.mision && configData.mision.zonas_restringidas) {
+          nfzPolygons = [];
+          configData.mision.zonas_restringidas.forEach(nfz => {
+            const poly = L.polygon(nfz.coordenadas, {
+              color: '#c0392b',
+              weight: 3,
+              fillColor: '#e74c3c',
+              fillOpacity: 0.35
+            }).addTo(map).bindTooltip(`<b>🚫 NO-FLY ZONE</b><br>${nfz.nombre}`);
+            nfzPolygons.push({ nombre: nfz.nombre, coords: nfz.coordenadas, leafletPoly: poly });
+          });
+        }
+
+        // Marcadores de Puntos de Salud
+        if (configData.mision && configData.mision.puntos_interes) {
+          const ptos = configData.mision.puntos_interes;
+          Object.values(ptos).forEach(p => {
+            const iconHtml = `<div style="background:#d32f2f; color:white; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:12px; border:2px solid white; box-shadow:0 2px 4px rgba(0,0,0,0.3);">🏥</div>`;
+            const customIcon = L.divIcon({ html: iconHtml, className: '', iconSize: [24, 24] });
+            L.marker([p.lat, p.lon], { icon: customIcon }).addTo(map).bindPopup(`<b>${p.nombre}</b><br>${p.direccion || ''}`);
+          });
+        }
+
+      } catch (err) {
+        console.error("Error al cargar configuración:", err);
+      }
+    }
+
+    function mostrarToast(mensaje, tipo = 'danger', duracionMs = 4500) {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      const icon = document.getElementById('toastIcon');
+
+      msg.innerText = mensaje;
+      if (tipo === 'danger') {
+        toast.className = 'toast-danger';
+        icon.innerText = '🚫';
+      } else {
+        toast.className = 'toast-success';
+        icon.innerText = '🛡️';
+      }
+      toast.style.display = 'flex';
+
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        cerrarToast();
+      }, duracionMs);
+    }
+
+    function cerrarToast() {
+      document.getElementById('toastNotification').style.display = 'none';
+    }
+
+    // Verificar si un punto (lat, lon) cae dentro de la NFZ (Ray-casting)
+    function puntoEnNFZ(lat, lon) {
+      for (let nfz of nfzPolygons) {
+        const poly = nfz.coords;
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect = ((yi > lon) !== (yj > lon)) && (lat < (xj - xi) * (lon - yi) / (yj - yi) + xi);
+          if (intersect) inside = !inside;
+        }
+        if (inside) return nfz.nombre;
+      }
+      return null;
+    }
+
+    async function intentarAgregarWaypoint(lat, lon, altitud = 60, nombre = "") {
+      // 1. RESTRICCIÓN: Impedir colocar waypoint dentro de la NFZ
+      const nfzViolada = puntoEnNFZ(lat, lon);
+      if (nfzViolada) {
+        mostrarToast(`Acceso Denegado: No está permitido colocar un waypoint dentro de la Zona Restringida (${nfzViolada}).`, 'danger');
+        return;
+      }
+
+      const idx = waypoints.length;
+      const wpName = nombre || (idx === 0 ? "WP0_DESPEGUE" : `WP${idx}`);
+      const nuevoWp = { id: wpName, nombre: wpName, lat: lat, lon: lon, altitud_m: altitud };
+
+      // Si es el primer waypoint, simplemente se añade
+      if (waypoints.length === 0) {
+        crearMarcadorWaypoint(nuevoWp);
+        actualizarTrazadoPlan();
+        actualizarTabla();
+        return;
+      }
+
+      // 2. AUTO-EVASIÓN: Verificar si el nuevo segmento cruza el Aeropuerto
+      const listaTentativa = [...waypoints, nuevoWp];
+      try {
+        const resp = await fetch('/api/evadir_ruta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ waypoints: listaTentativa })
+        });
+        const res = await resp.json();
+
+        if (!res.valida) {
+          mostrarToast(res.error, 'danger');
+          return;
+        }
+
+        if (res.desvios_generados > 0) {
+          // Se detectó cruce prohibido y el backend generó automáticamente los waypoints de evasión
+          mostrarToast("¡Evasión Automática Activada! El trayecto cruzaba el Aeropuerto Camilo Daza. Se crearon waypoints perimetrales seguros para rodear la zona restringida.", 'success', 6000);
+          reconstruirWaypoints(res.waypoints_seguros);
+        } else {
+          // Segmento seguro directo
+          crearMarcadorWaypoint(nuevoWp);
+          actualizarTrazadoPlan();
+          actualizarTabla();
+        }
+
+      } catch (err) {
+        console.error("Error en validación:", err);
+        crearMarcadorWaypoint(nuevoWp);
+        actualizarTrazadoPlan();
+        actualizarTabla();
+      }
+    }
+
+    function crearMarcadorWaypoint(wp) {
+      const idx = waypoints.length;
+      waypoints.push(wp);
+
+      const esEvasion = wp.id.startsWith("EVASION");
+      const bgColor = esEvasion ? '#2e7d32' : '#1976d2';
+      const label = esEvasion ? '🛡️' : `WP${idx}`;
+
+      const markerHtml = `<div style="background:${bgColor}; color:white; border-radius:12px; padding:2px 6px; font-weight:bold; font-size:11px; border:2px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.3); text-align:center;">${label}</div>`;
+      const icon = L.divIcon({ html: markerHtml, className: '', iconSize: [40, 20], iconAnchor: [20, 10] });
+
+      const marker = L.marker([wp.lat, wp.lon], { draggable: true, icon: icon }).addTo(map);
+      marker.bindTooltip(`<b>${wp.nombre || wp.id}</b><br>Altitud: ${wp.altitud_m}m`);
+
+      marker.on('dragend', async function(event) {
+        const newPos = event.target.getLatLng();
+        // Validar que no se arrastre dentro de la NFZ
+        const violacion = puntoEnNFZ(newPos.lat, newPos.lng);
+        if (violacion) {
+          mostrarToast(`Movimiento rechazado: No puedes situar el waypoint dentro de la Zona Restringida (${violacion}).`, 'danger');
+          marker.setLatLng([wp.lat, wp.lon]); // Regresar a posición previa
+          return;
+        }
+
+        wp.lat = newPos.lat;
+        wp.lon = newPos.lng;
+        actualizarTrazadoPlan();
+        actualizarTabla();
+
+        // Verificar si la nueva posición ahora cruza la NFZ
+        const resp = await fetch('/api/evadir_ruta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ waypoints: waypoints })
+        });
+        const res = await resp.json();
+        if (res.valida && res.desvios_generados > 0) {
+          mostrarToast("Evasión recalculada: Se añadieron waypoints para rodear el área restringida.", 'success');
+          reconstruirWaypoints(res.waypoints_seguros);
+        }
+      });
+
+      markers.push(marker);
+    }
+
+    function reconstruirWaypoints(nuevaLista) {
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      waypoints = [];
+      nuevaLista.forEach(wp => {
+        crearMarcadorWaypoint(wp);
+      });
+      actualizarTrazadoPlan();
+      actualizarTabla();
+    }
+
+    function actualizarTrazadoPlan() {
+      if (polylinePlan) map.removeLayer(polylinePlan);
+      const latlngs = waypoints.map(w => [w.lat, w.lon]);
+      if (latlngs.length >= 2) {
+        polylinePlan = L.polyline(latlngs, {
+          color: '#1976d2',
+          weight: 3,
+          dashArray: '5, 8',
+          opacity: 0.85
+        }).addTo(map);
+      }
+    }
+
+    function actualizarTabla() {
+      const tbody = document.getElementById('tbodyWaypoints');
+      tbody.innerHTML = '';
+      waypoints.forEach((wp, i) => {
+        const tr = document.createElement('tr');
+        const badgeTag = wp.id.startsWith("EVASION") ? '<span style="color:#2e7d32; font-weight:bold;">[Evasión]</span> ' : '';
+        tr.innerHTML = `
+          <td><b>WP${i}</b></td>
+          <td>${badgeTag}${wp.nombre || wp.id}</td>
+          <td><input type="number" class="wp-alt-input" value="${wp.altitud_m}" onchange="cambiarAltitud(${i}, this.value)"></td>
+          <td><button class="btn-remove-wp" onclick="eliminarWaypoint(${i})">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function cambiarAltitud(index, valor) {
+      if (waypoints[index]) {
+        waypoints[index].altitud_m = parseFloat(valor) || 60;
+        markers[index].setTooltipContent(`<b>${waypoints[index].nombre}</b><br>Altitud: ${waypoints[index].altitud_m}m`);
+      }
+    }
+
+    function eliminarWaypoint(index) {
+      if (markers[index]) map.removeLayer(markers[index]);
+      waypoints.splice(index, 1);
+      markers.splice(index, 1);
+      reconstruirWaypoints(waypoints);
+    }
+
+    function limpiarWaypoints() {
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      waypoints = [];
+      if (polylinePlan) map.removeLayer(polylinePlan);
+      if (polylineSimulada) map.removeLayer(polylineSimulada);
+      actualizarTabla();
+      document.getElementById('panelResultados').style.display = 'none';
+      cerrarToast();
+    }
+
+    function cargarRutaPredefinida(tipo) {
+      limpiarWaypoints();
+      if (!configData || !configData.mision) return;
+
+      let pts = [];
+      if (tipo === 'directa') {
+        pts = configData.mision.waypoints || [];
+      } else if (tipo === 'evasion') {
+        pts = configData.mision.mision_evasion_aeropuerto ? configData.mision.mision_evasion_aeropuerto.waypoints_evasion : [];
+      }
+
+      pts.forEach(p => {
+        crearMarcadorWaypoint({
+          id: p.id || p.nombre,
+          nombre: p.nombre || p.id,
+          lat: p.lat,
+          lon: p.lon,
+          altitud_m: p.altitud_m || 60
+        });
+      });
+
+      actualizarTrazadoPlan();
+      actualizarTabla();
+
+      if (waypoints.length > 0) {
+        const bounds = L.latLngBounds(waypoints.map(w => [w.lat, w.lon]));
+        map.fitBounds(bounds, { padding: [40, 40] });
+      }
+    }
+
+    function toggleFallaGPS() {
+      const chk = document.getElementById('chkFallaGPS');
+      document.getElementById('boxFallaGPS').style.display = chk.checked ? 'block' : 'none';
+    }
+
+    function actualizarInfoDron() {
+      const dron = document.getElementById('selDron').value;
+      const inputCarga = document.getElementById('inputCarga');
+      if (dron === 'phantom_4_rtk') {
+        inputCarga.value = "0.2";
+        inputCarga.max = "0.3";
+      } else {
+        inputCarga.value = "1.5";
+        inputCarga.max = "2.7";
+      }
+    }
+
+    async function ejecutarSimulacion() {
+      if (waypoints.length < 2) {
+        mostrarToast("Por favor define al menos 2 waypoints en el mapa para simular.", 'danger');
+        return;
+      }
+
+      const payload = {
+        modelo_id: document.getElementById('selDron').value,
+        carga_kg: parseFloat(document.getElementById('inputCarga').value) || 0.0,
+        viento_ms: parseFloat(document.getElementById('inputViento').value) || 0.0,
+        viento_dir_deg: parseFloat(document.getElementById('inputDirViento').value) || 45.0,
+        bateria_inicial_pct: parseFloat(document.getElementById('inputBateria').value) || 100.0,
+        falla_gps: document.getElementById('chkFallaGPS').checked ? parseFloat(document.getElementById('inputTiempoGPS').value) : null,
+        waypoints: waypoints
+      };
+
+      try {
+        const resp = await fetch('/api/simular', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await resp.json();
+        if (data.error) {
+          mostrarToast("Error de seguridad: " + data.error, 'danger', 6000);
+          return;
+        }
+
+        // Si se aplicó auto-evasión en la simulación, sincronizar los marcadores en pantalla
+        if (data.desvios_generados > 0 && data.waypoints_seguros) {
+          mostrarToast("Ruta ajustada automáticamente para circunnavegar la zona restringida sin violaciones.", 'success');
+          reconstruirWaypoints(data.waypoints_seguros);
+        }
+
+        mostrarResultados(data.metricas, data.telemetria);
+
+      } catch (err) {
+        mostrarToast("Error de comunicación: " + err, 'danger');
+      }
+    }
+
+    function mostrarResultados(metricas, telemetria) {
+      document.getElementById('panelResultados').style.display = 'block';
+      document.getElementById('resultadoDron').innerText = `${metricas.modelo_dron} (Carga: ${metricas.carga_util_kg} kg)`;
+
+      document.getElementById('valTiempo').innerText = `${metricas.tiempo_vuelo_total_min} min`;
+      document.getElementById('valDistancia').innerText = `${metricas.distancia_recorrida_total_km} km`;
+      document.getElementById('valEnergia').innerText = `${metricas.energia_consumida_total_wh} Wh`;
+      document.getElementById('valSoc').innerText = `${metricas.bateria_final_soc_pct} %`;
+      document.getElementById('valMargenRtl').innerText = `${metricas.margen_seguridad_rtl_pct} %`;
+      document.getElementById('valErrorLlegada').innerText = `${metricas.precision_llegada_error_m} m`;
+
+      // Badges
+      const bGeo = document.getElementById('badgeGeofence');
+      if (metricas.alerta_salida_geofence) {
+        bGeo.className = 'badge badge-alert';
+        bGeo.innerText = 'Geofence: Violado';
+      } else {
+        bGeo.className = 'badge badge-ok';
+        bGeo.innerText = 'Geofence: Correcto';
+      }
+
+      const bNfz = document.getElementById('badgeNfz');
+      if (metricas.alerta_incursion_nfz) {
+        bNfz.className = 'badge badge-alert';
+        bNfz.innerText = 'NFZ Aeropuerto: Incursión';
+      } else {
+        bNfz.className = 'badge badge-ok';
+        bNfz.innerText = 'NFZ Aeropuerto: Seguro';
+      }
+
+      const bBat = document.getElementById('badgeBateria');
+      if (metricas.alerta_bateria_critica) {
+        bBat.className = 'badge badge-alert';
+        bBat.innerText = 'Batería: Crítica';
+      } else {
+        bBat.className = 'badge badge-ok';
+        bBat.innerText = 'Batería: Segura';
+      }
+
+      // Dibujar trayectoria simulada en el mapa
+      if (polylineSimulada) map.removeLayer(polylineSimulada);
+      if (telemetria && telemetria.length > 0) {
+        const coordsReal = telemetria.map(t => [t.lat_real, t.lon_real]);
+        const colorTraza = metricas.alerta_incursion_nfz ? '#d32f2f' : '#2e7d32';
+        polylineSimulada = L.polyline(coordsReal, {
+          color: colorTraza,
+          weight: 4,
+          opacity: 0.95
+        }).addTo(map);
+
+        map.fitBounds(polylineSimulada.getBounds(), { padding: [30, 30] });
+      }
+    }
+
+    async function guardarMisionOficial() {
+      if (waypoints.length < 2) {
+        mostrarToast("Define al menos 2 waypoints antes de guardar.", 'danger');
+        return;
+      }
+
+      try {
+        const resp = await fetch('/api/guardar_mision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ waypoints: waypoints })
+        });
+        const res = await resp.json();
+        mostrarToast("¡Misión guardada con éxito en config/mision.json y reportes actualizados!", 'success');
+      } catch (err) {
+        mostrarToast("Error al guardar misión: " + err, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>
