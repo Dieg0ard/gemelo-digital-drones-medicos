@@ -1,0 +1,291 @@
+{
+  "nombre_mision": "Ruta Médica Directa Cúcuta - HUEM a Clínica San José y Laboratorio Av. Cero",
+  "descripcion": "Transporte prioritario directo de hemoderivados y muestras biológicas entre HUEM (Guaimaral), Clínica San José (Los Caobos) y Laboratorio Av. Cero.",
+  "ciudad": "Cúcuta, Norte de Santander, Colombia",
+  "altitud_crucero_agl_m": 60.0,
+  "altitud_despegue_agl_m": 0.0,
+  "altitud_aterrizaje_agl_m": 0.0,
+  "altitud_maxima_permitida_m": 120.0,
+  "altitud_minima_segura_m": 25.0,
+  "ancho_corredor_seguro_metros": 100.0,
+  "puntos_interes": {
+    "origen": {
+      "nombre": "Hospital Universitario Erasmo Meoz (HUEM)",
+      "id": "HUEM",
+      "direccion": "Av. 11E # 5AN-71, Barrio Guaimaral, Cúcuta",
+      "lat": 7.904064234006581,
+      "lon": -72.49105994639974,
+      "altitud_m": 0.0,
+      "tipo": "hospital_principal"
+    },
+    "intermedio": {
+      "nombre": "Clínica San José de Cúcuta",
+      "id": "CSJ",
+      "direccion": "Calle 13 # 1E-74, Barrio Los Caobos, Cúcuta",
+      "lat": 7.88544,
+      "lon": -72.49665,
+      "altitud_m": 0.0,
+      "tipo": "clinica"
+    },
+    "destino": {
+      "nombre": "Laboratorio Clínico Avenida Cero",
+      "id": "LAB_AV0",
+      "direccion": "Av. 0 # 11-161, Barrio Quinta Vélez / Caobos, Cúcuta",
+      "lat": 7.8864,
+      "lon": -72.4981,
+      "altitud_m": 0.0,
+      "tipo": "laboratorio"
+    },
+    "puesto_norte_aeropuerto": {
+      "nombre": "Puesto de Salud Comuneros / Zona Norte",
+      "id": "PS_NORTE",
+      "direccion": "Sector Norte / Aeropuerto, Cúcuta",
+      "lat": 7.935,
+      "lon": -72.525,
+      "altitud_m": 0.0,
+      "tipo": "puesto_salud_periferico"
+    }
+  },
+  "waypoints_directos": [
+    {
+      "id": "WP0_DESPEGUE",
+      "nombre": "HUEM - Helipuerto / Despegue",
+      "lat": 7.90346,
+      "lon": -72.49079,
+      "altitud_m": 0.0,
+      "accion": "despegue",
+      "espera_segundos": 10
+    },
+    {
+      "id": "WP1_ASCENSO",
+      "nombre": "HUEM - Altitud de Crucero Directo",
+      "lat": 7.90346,
+      "lon": -72.49079,
+      "altitud_m": 60.0,
+      "accion": "crucero",
+      "espera_segundos": 0
+    },
+    {
+      "id": "WP2_TRANSICION_DIRECTA",
+      "nombre": "Corredor Aéreo Directo Guaimaral - Caobos",
+      "lat": 7.8944,
+      "lon": -72.4937,
+      "altitud_m": 60.0,
+      "accion": "crucero",
+      "espera_segundos": 0
+    },
+    {
+      "id": "WP3_CSJ_ENTREGA",
+      "nombre": "Clínica San José (Los Caobos) - Entrega Urgente",
+      "lat": 7.88544,
+      "lon": -72.49665,
+      "altitud_m": 40.0,
+      "accion": "hover",
+      "espera_segundos": 15
+    },
+    {
+      "id": "WP4_LAB_APROX",
+      "nombre": "Aproximación Laboratorio Av. Cero",
+      "lat": 7.8864,
+      "lon": -72.4981,
+      "altitud_m": 30.0,
+      "accion": "descenso",
+      "espera_segundos": 5
+    },
+    {
+      "id": "WP5_ATERRIZAJE",
+      "nombre": "Laboratorio Av. Cero - Aterrizaje y Recepción",
+      "lat": 7.8864,
+      "lon": -72.4981,
+      "altitud_m": 0.0,
+      "accion": "aterrizaje",
+      "espera_segundos": 0
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "WP0_DESPEGUE",
+      "nombre": "WP0_DESPEGUE",
+      "lat": 7.885663395671365,
+      "lon": -72.49749183654787,
+      "altitud_m": 60
+    },
+    {
+      "id": "WP1",
+      "nombre": "WP1",
+      "lat": 7.903441565197211,
+      "lon": -72.49049663543703,
+      "altitud_m": 60
+    },
+    {
+      "lat": 7.91529,
+      "lon": -72.52472,
+      "altitud_m": 60,
+      "nombre": "WP_EVASION_AUTO_1",
+      "accion": "crucero",
+      "espera_segundos": 0,
+      "id": "EVASION_2"
+    },
+    {
+      "id": "WP2",
+      "nombre": "WP2",
+      "lat": 7.932667560210511,
+      "lon": -72.5252151489258,
+      "altitud_m": 60
+    }
+  ],
+  "mision_evasion_aeropuerto": {
+    "nombre": "Ruta Médica Especial Norte con Evasión Activa de No-Fly Zone",
+    "descripcion": "Transporte de emergencia desde el HUEM hacia el Sector Norte / Puesto de Salud Comuneros. La trayectoria directa cruza la zona restringida del Aeropuerto Camilo Daza y el dron debe esquivarla bordeando el perímetro seguro.",
+    "origen": [
+      7.90346,
+      -72.49079
+    ],
+    "destino": [
+      7.935,
+      -72.525
+    ],
+    "waypoints_directos_con_incursion": [
+      {
+        "id": "WP0_HUEM",
+        "nombre": "HUEM - Despegue",
+        "lat": 7.90346,
+        "lon": -72.49079,
+        "altitud_m": 0.0,
+        "accion": "despegue",
+        "espera_segundos": 5
+      },
+      {
+        "id": "WP1_CRUCERO",
+        "nombre": "HUEM - Crucero",
+        "lat": 7.90346,
+        "lon": -72.49079,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      },
+      {
+        "id": "WP2_DESTINO_DIRECTO",
+        "nombre": "Trayectoria Directa Ciega (Cruza el Aeropuerto)",
+        "lat": 7.935,
+        "lon": -72.525,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      }
+    ],
+    "waypoints_evasion": [
+      {
+        "id": "WP0_HUEM",
+        "nombre": "HUEM - Despegue",
+        "lat": 7.90346,
+        "lon": -72.49079,
+        "altitud_m": 0.0,
+        "accion": "despegue",
+        "espera_segundos": 5
+      },
+      {
+        "id": "WP1_ASCENSO",
+        "nombre": "HUEM - Altitud de Seguridad",
+        "lat": 7.90346,
+        "lon": -72.49079,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      },
+      {
+        "id": "WP2_DETECCION_NFZ",
+        "nombre": "Detección NFZ Aeropuerto - Inicio de Maniobra de Evasión",
+        "lat": 7.913,
+        "lon": -72.498,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      },
+      {
+        "id": "WP3_EVASION_SUR",
+        "nombre": "Vértice de Evasión Sur de la NFZ (Margen de Seguridad)",
+        "lat": 7.913,
+        "lon": -72.526,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      },
+      {
+        "id": "WP4_EVASION_OESTE",
+        "nombre": "Vértice de Evasión Suroeste - Bordeando Cono de Pistas",
+        "lat": 7.924,
+        "lon": -72.528,
+        "altitud_m": 60.0,
+        "accion": "crucero",
+        "espera_segundos": 0
+      },
+      {
+        "id": "WP5_APROX_NORTE",
+        "nombre": "Incorporación a Destino Norte libre de NFZ",
+        "lat": 7.935,
+        "lon": -72.525,
+        "altitud_m": 40.0,
+        "accion": "descenso",
+        "espera_segundos": 5
+      },
+      {
+        "id": "WP6_ATERRIZAJE_NORTE",
+        "nombre": "Puesto de Salud Norte - Aterrizaje Seguro",
+        "lat": 7.935,
+        "lon": -72.525,
+        "altitud_m": 0.0,
+        "accion": "aterrizaje",
+        "espera_segundos": 0
+      }
+    ]
+  },
+  "geofence_permitido": {
+    "nombre": "Polígono Operacional Autorizado Cúcuta",
+    "descripcion": "Zona delimitada de vuelo seguro sobre el área urbana de Cúcuta.",
+    "coordenadas": [
+      [
+        7.942,
+        -72.485
+      ],
+      [
+        7.942,
+        -72.535
+      ],
+      [
+        7.875,
+        -72.535
+      ],
+      [
+        7.875,
+        -72.485
+      ]
+    ]
+  },
+  "zonas_restringidas": [
+    {
+      "id": "NFZ_AEROPUERTO_CAMILO_DAZA",
+      "nombre": "Zona Restringida: Aeropuerto Internacional Camilo Daza (SKCC)",
+      "tipo": "aeropuerto_no_fly_zone",
+      "color": "red",
+      "coordenadas": [
+        [
+          7.938,
+          -72.522
+        ],
+        [
+          7.938,
+          -72.502
+        ],
+        [
+          7.918,
+          -72.502
+        ],
+        [
+          7.918,
+          -72.522
+        ]
+      ]
+    }
+  ]
+}

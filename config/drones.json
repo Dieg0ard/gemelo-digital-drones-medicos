@@ -1,0 +1,75 @@
+{
+  "comentarios": "Fichas tecnicas de drones para transporte medico. Fuentes: DJI Official Specs (Phantom 4 RTK y Matrice 300 RTK). Los valores estimados estan marcados como supuestos.",
+  "drones": {
+    "phantom_4_rtk": {
+      "nombre": "DJI Phantom 4 RTK",
+      "modelo_id": "phantom_4_rtk",
+      "fabricante": "DJI",
+      "categoria": "Cuadricoptero ligero",
+      "masa_vacio_kg": 1.391,
+      "mtow_kg": 1.391,
+      "carga_util_max_kg": 0.25,
+      "carga_util_supuesto": "El Phantom 4 RTK posee camara fija. Para transporte medico se asume micro-contenedor de microtubos de sangre de hasta 250 g operando cerca del MTOW.",
+      "velocidad_crucero_ms": 10.0,
+      "velocidad_max_ms": 20.0,
+      "aceleracion_max_ms2": 2.0,
+      "desaceleracion_max_ms2": 2.0,
+      "velocidad_ascenso_max_ms": 5.0,
+      "velocidad_descenso_max_ms": 3.0,
+      "autonomia_nominal_min": 30.0,
+      "resistencia_viento_max_ms": 10.0,
+      "techo_servicio_msnm": 6000,
+      "altura_operacion_agl_max_m": 120,
+      "bateria": {
+        "tipo": "LiPo 4S",
+        "capacidad_mah": 5870,
+        "voltaje_nominal_v": 15.2,
+        "energia_wh": 89.22,
+        "umbral_critico_rtl_pct": 25.0,
+        "umbral_emergencia_aterrizaje_pct": 15.0
+      },
+      "consumo_potencia": {
+        "potencia_base_hover_w": 175.0,
+        "factor_potencia_carga_w_por_kg": 40.0,
+        "factor_parasito_velocidad": 0.15,
+        "comentario": "Calculo cinemativo P = P_base + factor_carga*m_carga + factor_vel*v^2"
+      }
+    },
+    "dji_3000": {
+      "nombre": "DJI 3000 (Matrice 300 RTK)",
+      "modelo_id": "dji_3000",
+      "fabricante": "DJI",
+      "categoria": "Multirrotor industrial de carga",
+      "nota_modelo": "Identificado como DJI Matrice 300 RTK / DJI 3000 en la flota universitaria.",
+      "masa_vacio_kg": 6.30,
+      "mtow_kg": 9.00,
+      "carga_util_max_kg": 2.70,
+      "carga_util_supuesto": "Capacidad para caja termica homologada UN 3373 de transporte de sustancias biologicas (1.5 kg a 2.5 kg).",
+      "velocidad_crucero_ms": 15.0,
+      "velocidad_max_ms": 23.0,
+      "aceleracion_max_ms2": 3.0,
+      "desaceleracion_max_ms2": 2.5,
+      "velocidad_ascenso_max_ms": 6.0,
+      "velocidad_descenso_max_ms": 5.0,
+      "autonomia_nominal_min": 55.0,
+      "autonomia_carga_max_min": 31.0,
+      "resistencia_viento_max_ms": 15.0,
+      "techo_servicio_msnm": 7000,
+      "altura_operacion_agl_max_m": 120,
+      "bateria": {
+        "tipo": "2x LiPo 12S (TB60)",
+        "capacidad_mah": 5935,
+        "voltaje_nominal_v": 52.8,
+        "energia_wh": 548.0,
+        "umbral_critico_rtl_pct": 25.0,
+        "umbral_emergencia_aterrizaje_pct": 15.0
+      },
+      "consumo_potencia": {
+        "potencia_base_hover_w": 580.0,
+        "factor_potencia_carga_w_por_kg": 160.0,
+        "factor_parasito_velocidad": 0.45,
+        "comentario": "Calculo cinemativo P = P_base + factor_carga*m_carga + factor_vel*v^2"
+      }
+    }
+  }
+}
