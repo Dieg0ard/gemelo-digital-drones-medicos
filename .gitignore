@@ -1,0 +1,16 @@
+# Entorno virtual y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Salidas generadas por las simulaciones
+salidas/
+
+# Archivos temporales y del sistema
+.DS_Store
+*.log
+
+# Documentos internos de contexto para IA (locales, no necesarios en el repo)
+Contexto del proyecto gemelo digital cinemático para drones de transporte médico.md
+Guia_para_redaccion_Claude_Gemelo_Digital.md
